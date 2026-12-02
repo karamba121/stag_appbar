@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stag_appbar/stag_appbar.dart';
@@ -82,6 +83,34 @@ void main() {
       tester.getRect(find.byKey(const Key('body'))).top,
       greaterThan(barBeside.bottom),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('falls back to the stacked layout below its breakpoint', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(560, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StagAppBarLayout(
+            mode: StagAppBarLayoutMode.besideSidebar,
+            responsiveBreakpoint: 600,
+            appBar: const SizedBox(key: Key('responsive-bar'), height: 56),
+            sidebar: const SizedBox(key: Key('responsive-sidebar'), width: 80),
+            body: const SizedBox.expand(key: Key('responsive-body')),
+          ),
+        ),
+      ),
+    );
+
+    final bar = tester.getRect(find.byKey(const Key('responsive-bar')));
+    final sidebar = tester.getRect(find.byKey(const Key('responsive-sidebar')));
+    expect(sidebar.top, greaterThan(bar.bottom));
     expect(tester.takeException(), isNull);
   });
 }

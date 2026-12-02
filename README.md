@@ -23,7 +23,7 @@ Add `stag_appbar` to your `pubspec.yaml`. Add `stag_sidebar` only if you also wa
 ```yaml
 dependencies:
   stag_appbar: ^0.1.1
-  stag_sidebar: ^0.2.1
+  stag_sidebar: ^0.2.3
 ```
 
 ## Usage
@@ -67,7 +67,7 @@ StagAppBarLayout(
 )
 ```
 
-`aboveSidebar` places the app bar across the top, with the sidebar and page below. `besideSidebar` places the sidebar on the left and the app bar above the page to its right. Change `mode` to switch layouts and `spacing` to adjust the gaps. Wrap the layout in `SafeArea` and `Padding` if needed. Provide a sidebar width appropriate for the available screen width; the layout does not automatically collapse it.
+`aboveSidebar` places the app bar across the top, with the sidebar and page below. `besideSidebar` places the sidebar on the left and the app bar above the page to its right. Change `mode` to switch layouts and `spacing` to adjust the gaps. Set `responsiveBreakpoint` to fall back from `besideSidebar` to `aboveSidebar` on narrow layouts. The layout accepts any sidebar widget and does not depend on `stag_sidebar`; control that widget's compact state from a surrounding `LayoutBuilder` when needed. The sidebar still occupies a column below the breakpoint; use a drawer or overlay on very narrow screens when the content needs more width. Wrap the layout in `SafeArea` and `Padding` if needed.
 Use `StagAppBarStyle()` and `StagSidebarStyle()` for the dark palette, or their `.light()` constructors for the light palette. Override the app bar style's colors, text style, padding, corner radius and shadows to match your application's branding.
 
 ## Example

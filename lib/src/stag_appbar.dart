@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// The position of the app bar relative to the sidebar.
@@ -12,7 +13,9 @@ class StagAppBarLayout extends StatelessWidget {
     required this.body,
     this.mode = StagAppBarLayoutMode.aboveSidebar,
     this.spacing = 16,
-  }) : assert(spacing >= 0);
+    this.responsiveBreakpoint,
+  })  : assert(spacing >= 0),
+        assert(responsiveBreakpoint == null || responsiveBreakpoint > 0);
 
   final Widget appBar;
   final Widget sidebar;
@@ -20,31 +23,41 @@ class StagAppBarLayout extends StatelessWidget {
   final StagAppBarLayoutMode mode;
   final double spacing;
 
+  /// Falls back from [StagAppBarLayoutMode.besideSidebar] to
+  /// [StagAppBarLayoutMode.aboveSidebar] below this width.
+  final double? responsiveBreakpoint;
+
   @override
   Widget build(BuildContext context) {
-    final beside = mode == StagAppBarLayoutMode.besideSidebar;
-    return Column(
-      children: [
-        if (!beside) ...[appBar, SizedBox(height: spacing)],
-        Expanded(
-        key: const ValueKey('stag_appbar_layout_content'),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              sidebar,
-              SizedBox(width: spacing),
-              Expanded(
-                child: Column(
-                  children: [
-                    if (beside) ...[appBar, SizedBox(height: spacing)],
-                    Expanded(child: body),
-                  ],
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final beside = mode == StagAppBarLayoutMode.besideSidebar &&
+            (responsiveBreakpoint == null ||
+                constraints.maxWidth >= responsiveBreakpoint!);
+        return Column(
+          children: [
+            if (!beside) ...[appBar, SizedBox(height: spacing)],
+            Expanded(
+              key: const ValueKey('stag_appbar_layout_content'),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  sidebar,
+                  SizedBox(width: spacing),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        if (beside) ...[appBar, SizedBox(height: spacing)],
+                        Expanded(child: body),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 }
